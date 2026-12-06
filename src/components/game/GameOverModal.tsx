@@ -3,16 +3,31 @@ import type { GameOverModalProps } from "../../types/game"
 import { MAX_NAME_LENGTH } from "../../constants/gameConstants"
 import { validatePlayerName } from "../../lib/gameUtils"
 
+const jumpscareAudio = new Audio("/jumpscare.mp3")
+jumpscareAudio.preload = "auto"
+
 const GameOverModal: React.FC<GameOverModalProps> = ({ score, isHighScore, onSubmit, onClose }) => {
 	const [name, setName] = useState("")
 	const [submitting, setSubmitting] = useState(false)
 	const [showJumpscare, setShowJumpscare] = useState(true) // default jumpscare dulu
 
 	useEffect(() => {
+		function stopSound() {
+			jumpscareAudio.pause()
+			jumpscareAudio.currentTime = 0
+		}
+
+		void jumpscareAudio.play().catch(() => {
+			// The visual jumpscare still runs if the browser blocks audio.
+		})
 		const timer = setTimeout(() => {
+			stopSound()
 			setShowJumpscare(false)
 		}, 3000)
-		return () => clearTimeout(timer)
+		return () => {
+			clearTimeout(timer)
+			stopSound()
+		}
 	}, [])
 
 	const handleSubmit = async (e: React.FormEvent | React.KeyboardEvent) => {
@@ -36,7 +51,6 @@ const GameOverModal: React.FC<GameOverModalProps> = ({ score, isHighScore, onSub
 	if (showJumpscare) {
 		return (
 			<div className="fixed inset-0 z-[9999] bg-black flex items-center justify-center">
-                <audio src="./jumpscare.mp3" autoPlay className="hidden"></audio>
                 <img src="/jumpscare.png" alt="Jumpscare" className="w-full h-full max-w-screen max-h-screen object-cover" />
 			</div>
 		)
