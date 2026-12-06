@@ -7,6 +7,7 @@ const Header: React.FC = () => {
 				<img src="./logo.png" className="w-16" alt="Logo" />
 				<h1>SLYTHER</h1>
 			</div>
+			<p className="font-bold">Eat food to grow, avoid walls and your tail, and compete on the global leaderboard.</p>
 		</header>
 	)
 }
